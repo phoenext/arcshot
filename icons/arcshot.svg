@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <!-- Soft paper background -->
+  <rect width="128" height="128" rx="28" fill="#fffaf1"/>
+  
+  <!-- Gentle ground -->
+  <path d="M8 98 Q 40 88 64 94 Q 96 102 120 92 L120 120 L8 120 Z" fill="#e8dac3"/>
+  
+  <!-- Soft trajectory arc -->
+  <path d="M28 78 Q 64 28 100 62" 
+        stroke="#8cc59a" 
+        stroke-width="5.5" 
+        stroke-linecap="round" 
+        fill="none"
+        opacity="0.9"/>
+  
+  <!-- Small projectile -->
+  <circle cx="100" cy="62" r="7" fill="#7fb7e6"/>
+  <circle cx="100" cy="62" r="3.5" fill="#fffaf1" opacity="0.7"/>
+  
+  <!-- Tiny soft cannon body -->
+  <rect x="22" y="72" width="22" height="12" rx="4" fill="#9a8673"/>
+  <rect x="18" y="78" width="12" height="8" rx="3" fill="#7a6a58"/>
+  
+  <!-- Cannon barrel -->
+  <path d="M40 76 L58 68" 
+        stroke="#7a6a58" 
+        stroke-width="6" 
+        stroke-linecap="round"/>
+</svg>
