@@ -231,13 +231,13 @@ const ITEMS = [
 const THEMES = [
   {name:'Summer Meadow', sky:['#86c3ec','#b5dcf3','#e3f2f1'], sun:'#fff6dc', cloud:['#fffdf7','#cddbea'],
    hills:['#b3d0d6','#97c3a6','#78b27f'], grass:['#a8d672','#5e9c4a'], soil:['#c9a27a','#8a6649'],
-   flowers:['#ffffff','#ffd3de','#fff0a0'], particles:'seeds'},
+   flowers:['#ffffff','#ffd3de','#fff0a0'], particles:'none'},
   {name:'Golden Hour', sky:['#e8a3a0','#f5c6a0','#fde7c6'], sun:'#fff0c4', sunLow:true, cloud:['#fff3e3','#e6b3a6'],
    hills:['#dcb8ad','#c9ab88','#b59c66'], grass:['#e0c870','#a68f42'], soil:['#c79c6e','#8a6446'],
-   flowers:['#fff6d8','#f4a7a0','#ffffff'], particles:'seeds'},
+   flowers:['#fff6d8','#f4a7a0','#ffffff'], particles:'none'},
   {name:'Seaside Cliffs', sky:['#78c0e6','#a9dcef','#e6f6f3'], sun:'#fffbe8', cloud:['#ffffff','#c4dbe8'], sea:['#9ad6df','#5fa9bf'],
    hills:['#a3ccd3','#86bb98'], grass:['#94d277','#4f9856'], soil:['#dcc6a2','#a3846a'],
-   flowers:['#ffffff','#ffe27a','#cbb8ff'], particles:'seeds'},
+   flowers:['#ffffff','#ffe27a','#cbb8ff'], particles:'none'},
   {name:'Lavender Dusk', sky:['#6f6ca8','#b29bcb','#f0c5c3','#fae2cf'], sun:'#fff0d6', sunLow:true, stars:true, cloud:['#fbe1dc','#a294c4'],
    hills:['#8a82b4','#6f8aa3','#5b7a6c'], grass:['#86b277','#47765b'], soil:['#a08277','#5f4b50'],
    flowers:['#f4d3ff','#ffffff','#ffd1dc'], particles:'fireflies'},
@@ -609,7 +609,7 @@ function buildBackground(){
 }
 function initAmbient(){
   ambient = [];
-  const kind = theme.particles, n = kind === 'fireflies' ? 40 : kind === 'petals' ? 55 : 35;
+  const kind = theme.particles, n = kind === 'fireflies' ? 40 : kind === 'petals' ? 55 : 0;
   for (let i = 0; i < n; i++) ambient.push({x:rand(0, W), y:rand(0, H), s:rand(0.6, 1.4), v:rand(0.3, 1), ph:rand(0, 6.28), rot:rand(0, 6.28), vr:rand(-0.05, 0.05)});
 }
 function updateAmbient(){
@@ -617,7 +617,6 @@ function updateAmbient(){
   for (const a of ambient){
     if (kind === 'petals'){ a.x += wind * 0.14 * a.v + Math.sin(ticks * 0.02 + a.ph) * 0.4; a.y += 0.35 * a.v + 0.1; a.rot += a.vr; }
     else if (kind === 'fireflies'){ a.x += Math.sin(ticks * 0.01 + a.ph) * 0.35 + wind * 0.03; a.y += Math.cos(ticks * 0.013 + a.ph * 1.3) * 0.3; }
-    else { a.x += wind * 0.13 * a.v + 0.1; a.y += Math.sin(ticks * 0.015 + a.ph) * 0.25 - 0.05; }
     if (a.x < -8) a.x += W + 16; if (a.x > W + 8) a.x -= W + 16;
     if (a.y < -8) a.y += H + 16; if (a.y > H + 8) a.y -= H + 16;
   }
@@ -1401,14 +1400,6 @@ function drawAmbient(){
       const al = 0.3 + 0.7 * Math.max(0, Math.sin(ticks * 0.05 + a.ph));
       ctx.fillStyle = `rgba(255,245,170,${al * 0.25})`; circle(ctx, a.x, a.y, 5);
       ctx.fillStyle = `rgba(255,250,205,${al})`; circle(ctx, a.x, a.y, 1.4);
-    } else {
-      // dandelion fluff
-      const r = 3 * a.s;
-      ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 0.7;
-      ctx.beginPath();
-      for (let k = 0; k < 6; k++){ const an = a.ph + k * Math.PI / 3 + ticks * 0.004; ctx.moveTo(a.x, a.y); ctx.lineTo(a.x + Math.cos(an) * r, a.y + Math.sin(an) * r); }
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,.85)'; circle(ctx, a.x, a.y, 0.9 * a.s);
     }
   }
 }
