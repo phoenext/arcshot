@@ -15,182 +15,123 @@
 <style>
   *{box-sizing:border-box}
   :root{--ink:#5a4636;--ink-soft:#9a8673;--paper:#fffaf1;--paper2:#fbf3e4;--line:#e8dac3;--btn:#f6ecda;--btn-h:#efdfc4}
-  html,body{margin:0;height:100%;color:var(--ink);font-family:"Quicksand","Nunito","Trebuchet MS","Segoe UI",sans-serif;overflow:hidden;
-    background:linear-gradient(180deg,#d9eaf3 0%,#f1ede0 60%,#e6e3cc 100%)}
-  #app{position:relative;height:100vh;display:flex;flex-direction:column}
-  #hud{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:8px 14px;
-    background:rgba(255,250,241,.94);border-bottom:1px solid var(--line);box-shadow:0 2px 14px rgba(120,100,70,.12);user-select:none}
-  .hud-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .who{display:flex;align-items:center;gap:6px;font-weight:800;min-width:120px}
-  .swatch{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 1.5px rgba(74,59,51,.35)}
-  .hbar{width:90px;height:9px;background:#eadfcd;border-radius:6px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(90,70,50,.15)}
-  #hudHealth{height:100%;width:100%;background:linear-gradient(90deg,#8fcf8a,#c8e48c);border-radius:6px;transition:width .3s}
-  .ctl{display:flex;align-items:center;gap:4px;background:var(--paper2);border:1px solid var(--line);border-radius:14px;padding:3px 7px}
-  .ctl label{font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.1em;margin-right:2px;font-weight:700}
-  .val{min-width:46px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
-  #hudWeapon{min-width:136px}
-  .small{font-size:12px}.muted{color:var(--ink-soft)}
-  button{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border:1px solid #e0cdb0;border-radius:12px;padding:4px 10px;
-    cursor:pointer;touch-action:manipulation;box-shadow:0 2px 0 #e3d1b4;transition:background .15s,transform .05s}
+  html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);background:#e6e3cc;font-family:"Quicksand","Nunito","Trebuchet MS","Segoe UI",sans-serif}
+  #app{position:relative;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  [hidden],#overlay.hidden{display:none!important}
+  button,select,input{font:inherit;color:inherit;min-width:0}
+  button{min-height:44px;min-width:44px;font-weight:700;background:var(--btn);border:1px solid #e0cdb0;border-radius:12px;padding:6px 10px;
+    cursor:pointer;touch-action:manipulation;box-shadow:0 2px 0 #e3d1b4}
   button:hover:not(:disabled){background:var(--btn-h)}
-  button:active:not(:disabled){transform:translateY(1px);box-shadow:0 1px 0 #e3d1b4}
+  button:active:not(:disabled){transform:translateY(1px)}
   button:disabled{opacity:.42;cursor:default}
-  #fireBtn{background:linear-gradient(#f7a68f,#ec7f66);border-color:#e2735a;color:#fff;letter-spacing:.14em;padding:7px 20px;
-    text-shadow:0 1px 0 rgba(150,60,40,.35);box-shadow:0 2px 0 #c9634d}
-  #fireBtn:hover:not(:disabled){background:linear-gradient(#ffb39c,#f28a70)}
-  .windbox{display:flex;flex-direction:column;align-items:center;line-height:1.1;min-width:64px}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7dabc6;outline-offset:2px}
+  select,input[type=text]{min-height:44px;font-size:16px;background:#fffdf8;border:1px solid #e3d3ba;border-radius:10px;padding:6px 9px}
+  input[type=color]{width:38px;height:44px;padding:2px;border:1px solid #e3d3ba;border-radius:10px;background:#fffdf8}
+  .small{font-size:12px}.muted{color:var(--ink-soft)}
+  #hud{flex:none;position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:6px 12px;
+    background:var(--paper);border-bottom:1px solid var(--line);user-select:none}
+  .hud-group{display:flex;align-items:center;gap:8px;min-width:0}
+  .who{display:flex;align-items:center;gap:6px;font-weight:800;min-width:0;max-width:200px}
+  #hudName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .swatch{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%;vertical-align:-1px;box-shadow:0 0 0 1.5px rgba(74,59,51,.35)}
+  .hbar{flex:none;width:90px;height:9px;background:#eadfcd;border-radius:6px;overflow:hidden}
+  #hudHealth{height:100%;background:linear-gradient(90deg,#8fcf8a,#c8e48c);transition:width .3s}
+  .status-tools{grid-column:2;grid-row:1/3}
+  .status-meta{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .windbox{display:flex;flex-direction:column;align-items:center;line-height:1.1;min-width:54px}
   #hudWind{font-weight:800;font-variant-numeric:tabular-nums}
-  #stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
-  canvas{display:block;touch-action:none;border-radius:16px;box-shadow:0 0 0 5px #fffaf1,0 14px 44px rgba(90,70,50,.28)}
-  #overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(245,238,224,.5);backdrop-filter:blur(4px);z-index:10;padding:16px}
-  #overlay.hidden{display:none}
-  .panel{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:24px 28px;max-width:880px;width:100%;max-height:100%;overflow:auto;
-    box-shadow:0 24px 60px rgba(90,70,50,.25)}
+  #stage{flex:1 1 0;position:relative;min-height:0;min-width:0;margin:4px;overflow:hidden}
+  canvas{display:block;touch-action:none;border-radius:12px}
+  #controls{flex:none;display:grid;grid-template-columns:minmax(200px,1fr) minmax(160px,1fr) minmax(180px,240px);gap:7px 10px;
+    background:var(--paper);border-top:1px solid var(--line);padding:8px 12px;user-select:none}
+  #controls button{touch-action:none}
+  .aim-pad,.fire-pad{display:contents}
+  .angle-control{grid-column:1;grid-row:1;display:flex;align-items:center;gap:4px;min-width:0}
+  .angle-value{min-width:48px;text-align:center;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+  .angle-value span,.weapon-control label{display:block;font-size:10px;color:var(--ink-soft);letter-spacing:.08em;text-transform:uppercase}
+  #angleSlider{width:100%;min-width:0;min-height:44px;accent-color:#8aad78;touch-action:none}
+  .weapon-control{grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0}
+  #weaponSelect{width:100%}.key-hint{font-weight:600}
+  .gear-controls{grid-column:1/3;grid-row:2;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .drive-controls{display:flex;align-items:center;gap:4px}.gear-controls button{font-size:12px}
+  #playHint{margin:0;flex:1;font-size:11px;color:var(--ink-soft);line-height:1.3}
+  #fireBtn,.primary{background:linear-gradient(#f7a68f,#ec7f66);border-color:#e2735a;color:white;text-shadow:0 1px 0 rgba(150,60,40,.35);box-shadow:0 2px 0 #c9634d}
+  #fireBtn:hover:not(:disabled),.primary:hover:not(:disabled){background:linear-gradient(#ffb39c,#f28a70)}
+  #fireBtn{position:relative;overflow:hidden;grid-column:3;grid-row:1/3;min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:5px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;padding:8px 12px}
+  #fireFill{position:absolute;inset:0 auto 0 0;width:0;background:rgba(130,53,35,.3);pointer-events:none}
+  #fireLabel,#chargeReadout{position:relative}#fireLabel{font-size:17px}#chargeReadout{font-size:12px}
+  #fireBtn.charging{box-shadow:0 0 0 3px #f8d8ab,0 2px 0 #c9634d}
+  #controls.no-fuel .drive-controls,#controls.no-shield #btnShield,#controls.no-repair #btnRepair{display:none}
+  #rotateHint{display:none;position:absolute;left:50%;bottom:6px;transform:translateX(-50%);pointer-events:none;white-space:nowrap;
+    background:rgba(255,250,241,.88);border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:10px;color:var(--ink-soft)}
+  #overlay{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(245,238,224,.5);backdrop-filter:blur(4px);
+    padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px 26px;max-width:880px;width:100%;min-width:0;max-height:100%;overflow:auto;
+    overscroll-behavior:contain;scrollbar-gutter:stable;box-shadow:0 24px 60px rgba(90,70,50,.25)}
   .panel.narrow{max-width:640px}
-  .logo{font-size:54px;font-weight:800;letter-spacing:.12em;text-align:center;
-    background:linear-gradient(180deg,#7fb7e6 0%,#8cc59a 55%,#6b9d6a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 2px 0 rgba(74,59,51,.18))}
+  .logo{font-size:48px;font-weight:800;letter-spacing:.12em;text-align:center;color:#7ba98b}
   .tagline{text-align:center;color:var(--ink-soft);margin:2px 0 18px;font-style:italic}
   h2{margin:0 0 8px}h3{margin:18px 0 8px;color:#8a735c;font-size:13px;text-transform:uppercase;letter-spacing:.12em}
-  .field-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+  .field-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px}
   .field-row label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-soft);font-weight:700}
-  select,input[type=text]{font:inherit;color:var(--ink);background:#fffdf8;border:1px solid #e3d3ba;border-radius:10px;padding:6px 9px}
-  input[type=color]{width:38px;height:32px;padding:2px;border:1px solid #e3d3ba;border-radius:10px;background:#fffdf8;cursor:pointer}
-  .prow{display:flex;gap:8px;align-items:center;margin-bottom:6px}
-  .prow input[type=text]{flex:1;min-width:0}
-  .actions{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
-  .primary{background:linear-gradient(#f7a68f,#ec7f66);border-color:#e2735a;color:#fff;box-shadow:0 2px 0 #c9634d;text-shadow:0 1px 0 rgba(150,60,40,.3)}
-  .primary:hover:not(:disabled){background:linear-gradient(#ffb39c,#f28a70)!important}
-  .big{padding:10px 28px;font-size:16px}
+  .prow{display:flex;gap:8px;align-items:center;margin-bottom:6px}.prow input[type=text]{flex:1;min-width:0}
+  .actions{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}.big{padding:10px 24px;font-size:16px}
   details.help{margin-top:16px;background:var(--paper2);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
-  details.help summary{cursor:pointer;font-weight:800}
-  details.help li{margin:4px 0}
-  kbd{background:#fffdf8;border:1px solid #dccbb0;border-bottom-width:2px;border-radius:6px;padding:0 5px;font-size:12px;font-family:inherit}
-  .tbl{width:100%;border-collapse:collapse;margin:10px 0}
-  .tbl th,.tbl td{padding:8px;border-bottom:1px dashed #e6d6bd;text-align:left}
-  .tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft)}
-  .lead{font-size:18px}
-  .shop-head{display:flex;align-items:center;gap:10px}
-  .shop-head h2{margin:0;flex:1}
-  .cash{font-size:22px;font-weight:800;color:#d09a3c}
-  .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
-  .card{background:#fdf6ea;border:1px solid var(--line);border-radius:16px;padding:11px;display:flex;flex-direction:column;gap:6px}
-  .card-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
-  .own{font-size:11px;color:#6f9fbf;white-space:nowrap;font-weight:700}
-  .desc{font-size:12px;color:#8f7b68;flex:1}
-  .card button{width:100%}
-
-  /* Mobile-first play surface: status above, battlefield in the middle,
-     thumb controls below. Safe areas keep controls clear of phone cutouts. */
-  #app{height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
-  #hud{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:8px 12px}
-  .status-player{min-width:0;gap:8px;flex-wrap:nowrap}
-  .who{min-width:0;max-width:200px}.who #hudName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .status-tools{grid-column:2;grid-row:1 / 3;flex-wrap:nowrap;gap:8px}
-  .status-meta{font-size:11px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .status-tools button{min-height:44px;min-width:44px}
-  #stage{position:relative;overflow:hidden;margin:8px;min-width:0}
-  canvas{border-radius:12px;box-shadow:none}
-  #controls{flex:none;background:var(--paper);border-top:1px solid var(--line);padding:10px 14px;display:grid;grid-template-columns:minmax(220px,1fr) minmax(190px,1fr) minmax(180px,240px);gap:8px 12px;user-select:none}
-  #controls button{min-width:44px;min-height:44px;touch-action:none}
-  .angle-control{display:flex;align-items:center;gap:6px;min-width:0}
-  .angle-value{font-size:12px;font-weight:800;min-width:56px;text-align:center}
-  .angle-value span{display:block;font-size:10px;color:var(--ink-soft);letter-spacing:.08em;text-transform:uppercase}
-  #angleSlider{width:100%;min-width:0;min-height:44px;accent-color:#8aad78;touch-action:none}
-  .weapon-control{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0}
-  .weapon-control label{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
-  #weaponSelect{width:100%;min-height:44px;min-width:0;font-size:16px}
-  #fireBtn{position:relative;overflow:hidden;grid-column:3;grid-row:1 / 3;min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;letter-spacing:.04em;padding:8px 12px}
-  #fireFill{position:absolute;inset:0 auto 0 0;width:0;background:rgba(130,53,35,.3);pointer-events:none}
-  #fireLabel,#chargeReadout{position:relative;z-index:1}#fireLabel{font-size:17px}#chargeReadout{font-size:12px;font-weight:600;letter-spacing:0}
-  #fireBtn.charging{box-shadow:0 0 0 3px #f8d8ab,0 2px 0 #c9634d}
-  .gear-controls{grid-column:1 / 3;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .drive-controls{display:flex;align-items:center;gap:5px}.gear-controls button{font-size:12px}
-  #playHint{margin:0;flex:1;font-size:11px;color:var(--ink-soft);line-height:1.3}
-  [hidden]{display:none!important}
-  #overlay{padding:12px;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
-  .panel{overscroll-behavior:contain;scrollbar-gutter:stable;min-width:0}
-  select,input[type=text]{font-size:16px;min-height:44px;min-width:0}
-  button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7dabc6;outline-offset:2px}
+  details.help summary{cursor:pointer;font-weight:800}details.help li{margin:4px 0}
+  kbd{background:#fffdf8;border:1px solid #dccbb0;border-radius:6px;padding:0 5px;font:inherit}
+  .tbl{width:100%;border-collapse:collapse;margin:10px 0}.tbl th,.tbl td{padding:8px;border-bottom:1px dashed #e6d6bd;text-align:left}
+  .tbl th{font-size:11px;text-transform:uppercase;color:var(--ink-soft)}.lead{font-size:18px}
+  .shop-head{display:flex;align-items:center;gap:10px}.shop-head h2{margin:0;flex:1}.cash{font-size:22px;font-weight:800;color:#d09a3c}
+  .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+  .card{background:#fdf6ea;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
+  .card-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}.own{font-size:11px;color:#6f9fbf;white-space:nowrap;font-weight:700}
+  .desc{font-size:12px;color:#8f7b68;flex:1}.card button{width:100%}
   @media(max-width:600px){
-    #hud{padding:6px 9px;gap:2px 6px}.status-player{gap:5px}.who{font-size:13px;max-width:130px}.swatch{flex:none;margin-right:2px}
-    .hbar{width:48px;flex:none}#hudCash{font-size:10px}.status-meta{font-size:10px}.status-tools{gap:4px}
-    .windbox{min-width:42px;font-size:12px}.windbox .small{font-size:10px}#btnMenu{font-size:11px;padding:4px 7px}
-    #stage{margin:4px}
-    #controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:8px 10px;gap:7px 8px}
-    .angle-control{gap:2px}.angle-control button{padding:4px 7px}.angle-value{min-width:44px}#angleSlider{display:none}
-    #fireBtn{grid-column:1 / 3;grid-row:2;min-height:68px;border-radius:16px}#fireLabel{font-size:18px}
-    .gear-controls{grid-row:3;gap:6px;justify-content:space-between}.gear-controls button{padding:4px 8px}
-    #hudFuel{font-size:10px}#playHint{flex-basis:100%;text-align:center;font-size:11px}
-    .panel{padding:18px 14px;border-radius:18px}.logo{font-size:clamp(28px,9vw,44px)}.tagline{font-size:12px}
+    #hud{padding:5px 8px;gap:2px 6px}.hud-group{gap:5px}.who{font-size:13px;max-width:130px}.hbar{width:44px}
+    #hudCash,.status-meta{font-size:10px}.windbox{min-width:38px;font-size:12px}.windbox .small{font-size:10px}#btnMenu{font-size:11px;padding:4px 6px}
+    #controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:6px 8px;gap:6px}
+    #fireBtn{grid-column:1/3;grid-row:2;min-height:58px}.gear-controls{grid-row:3;justify-content:center}
+    #angleSlider,.key-hint,#playHint{display:none}.angle-control button{padding:4px 7px}#hudFuel{font-size:10px}
+    .panel{padding:16px 12px;border-radius:16px}.logo{font-size:36px}.tagline{font-size:12px}
     .field-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.prow{display:grid;grid-template-columns:36px minmax(0,1fr);gap:6px;margin-bottom:12px}
-    .prow input[type=color]{width:36px;height:44px}.prow select{grid-column:2}.shop-grid{grid-template-columns:1fr}
-    .shop-head{flex-wrap:wrap}.shop-head h2{font-size:19px}.cash{font-size:19px}.tbl{font-size:12px}.tbl th,.tbl td{padding:7px 4px}.tbl th{font-size:9px}
-    .actions .big{min-height:48px}.help ul{padding-left:18px;font-size:13px}
+    .prow input[type=color]{width:36px}.prow select{grid-column:2}.shop-head{flex-wrap:wrap}.shop-head h2,.cash{font-size:18px}
+    .tbl{font-size:12px}.tbl th,.tbl td{padding:7px 4px}.help ul{padding-left:18px;font-size:13px}
   }
-  .aim-pad,.fire-pad{display:contents}
-  .angle-control{grid-column:1;grid-row:1}.weapon-control{grid-column:2;grid-row:1}
-  .gear-controls{grid-row:2}
-  @media(max-width:600px){.gear-controls{grid-row:3}}
-  .key-hint{font-weight:600}
-
-  /* Phone landscape: the battlefield fills the whole screen. A slim status strip
-     floats over the sky and one compact control bar floats over the deep dirt at
-     the bottom. The same controls are rearranged, not duplicated, so holds survive. */
+  @media(max-width:1100px){
+    .shop-grid{grid-template-columns:1fr}
+    .card{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:4px 8px;padding:7px 9px}
+    .card-top{grid-column:1;flex-wrap:wrap;gap:2px 8px;font-size:13px}.desc{grid-column:1;font-size:11px}
+    .card button{grid-column:2;grid-row:1/3;width:auto;padding:4px;font-size:12px;align-self:center;white-space:normal}
+  }
+  @media(orientation:portrait) and (max-width:600px){#app.playing #rotateHint{display:block}}
   @media(orientation:landscape) and (max-height:540px) and (max-width:1100px){
-    #app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0}
-    #hud,#stage,#controls{grid-column:1;grid-row:1;min-width:0}
-    #stage{margin:0;z-index:1}
-    canvas{border-radius:0}
-    #hud{align-self:start;z-index:3;margin:3px 6px 0;border:1px solid rgba(232,218,195,.9);border-radius:14px;
-      background:rgba(255,250,241,.8);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(120,100,70,.14);
-      grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto;padding:2px 5px 2px 10px;gap:10px}
-    .status-player{gap:7px}.who{max-width:150px;font-size:13px}.hbar{width:52px}#hudCash{font-size:11px}
-    .status-meta{grid-column:2;grid-row:1;max-width:240px;font-size:10px}
-    .status-tools{grid-column:3;grid-row:1;gap:5px}
-    .status-tools button{min-width:40px;min-height:36px;padding:2px 8px}
-    .windbox{flex-direction:row;gap:5px;min-width:48px;font-size:12px}.windbox .small{font-size:10px}
-    #btnMenu{font-size:12px}
-    #controls{align-self:end;z-index:3;margin:0 6px 3px;border:1px solid rgba(232,218,195,.9);border-radius:16px;
-      background:rgba(255,250,241,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 -2px 12px rgba(120,100,70,.14);
-      grid-template-columns:auto auto minmax(64px,1fr) minmax(112px,170px);grid-template-rows:auto;align-items:center;gap:8px;padding:4px 6px}
-    .aim-pad,.fire-pad{display:contents}
-    .angle-control{grid-column:1;grid-row:1;gap:3px}
-    .angle-control button{padding:2px 8px}
-    .angle-value{min-width:46px;font-size:17px;line-height:1.05;font-variant-numeric:tabular-nums}
-    .angle-value span{font-size:9px}
-    #angleSlider,#playHint,.weapon-control label,#chargeReadout{display:none}
-    .gear-controls{grid-column:2;grid-row:1;flex-wrap:nowrap;gap:5px}
-    .drive-controls{gap:3px}#hudFuel{font-size:10px;min-width:28px;text-align:center;line-height:1.1}
-    .gear-controls>button{padding:2px 6px;font-size:16px;white-space:nowrap}
-    .gear-name{display:none}.gear-count{font-size:11px;margin-left:1px}
-    .weapon-control{grid-column:3;grid-row:1}
-    #weaponSelect{font-size:15px;padding:4px 6px;border-radius:10px}
-    #fireBtn{grid-column:4;grid-row:1;min-height:48px;padding:3px 8px;border-radius:14px;gap:0}
-    #fireLabel{font-size:14px;letter-spacing:.05em;white-space:nowrap}
-    #controls.no-fuel .drive-controls,#controls.no-shield #btnShield,#controls.no-repair #btnRepair{display:none}
-    .panel{padding:14px 20px;border-radius:18px}.logo{font-size:30px}.tagline{font-size:12px;margin-bottom:10px}
+    /* Three independent rows: the world is never underneath either bar. */
+    #hud{grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding:2px 8px}
+    .who{font-size:13px;max-width:145px}.hbar{width:48px}#hudCash{font-size:10px}
+    .status-meta{grid-column:2;grid-row:1;max-width:220px;font-size:10px}.status-tools{grid-column:3;grid-row:1;gap:4px}
+    .windbox{flex-direction:row;gap:4px;font-size:12px}.windbox .small{display:none}#btnMenu{font-size:12px}
+    #stage{margin:0}
+    #controls{grid-template-columns:auto auto minmax(64px,1fr) minmax(112px,160px);align-items:center;padding:4px 6px;gap:6px}
+    .angle-control{gap:2px}.angle-control button{padding:4px}.angle-value{min-width:42px;font-size:16px}.angle-value span{font-size:9px}
+    .gear-controls{grid-column:2;grid-row:1;flex-wrap:nowrap;gap:3px}.gear-controls>button{font-size:16px;padding:4px}
+    .gear-name,#hudFuel,#angleSlider,#playHint,.weapon-control label,#chargeReadout{display:none}.gear-count{font-size:10px}
+    .weapon-control{grid-column:3;grid-row:1}#weaponSelect{font-size:14px;padding:4px}
+    #fireBtn{grid-column:4;grid-row:1;min-height:48px;padding:4px;gap:0}#fireLabel{font-size:13px;white-space:nowrap}
+    .panel{padding:12px 16px}.logo{font-size:30px}.tagline{font-size:12px;margin-bottom:10px}
     .field-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:10px}
-    #sPlayers{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}#sPlayers h3{grid-column:1 / -1;margin-top:8px}
-    .prow{display:grid;grid-template-columns:36px minmax(0,1fr);gap:5px;margin-bottom:10px}
-    .prow input[type=color]{width:36px;height:44px}.prow select{grid-column:2}
-    .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card button{min-height:44px}
-    .actions{margin-top:10px}.actions button{min-height:44px}
+    #sPlayers{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}#sPlayers h3{grid-column:1/-1;margin-top:8px}
+    .prow{display:grid;grid-template-columns:36px minmax(0,1fr);gap:5px;margin-bottom:10px}.prow select{grid-column:2}
+    .actions{margin-top:10px}.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
   @media(orientation:landscape) and (max-height:540px) and (max-width:700px){
-    .status-meta,#hudFuel{display:none}
-    #hud{grid-template-columns:minmax(0,1fr) auto;gap:6px}.status-tools{grid-column:2}
-    .who{max-width:120px}.hbar{width:40px}
-    #controls{gap:5px;padding:4px 5px;grid-template-columns:auto auto minmax(56px,1fr) minmax(96px,140px)}
-    .angle-control button{padding:2px 4px}.angle-value{min-width:42px;font-size:15px}
-    .gear-controls{gap:3px}.gear-controls>button{padding:2px 4px}
-    #weaponSelect{font-size:13px;padding:3px 4px}#fireLabel{font-size:12px;letter-spacing:.02em}
-    .field-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .status-meta{display:none}#hud{grid-template-columns:minmax(0,1fr) auto}.status-tools{grid-column:2}.hbar{width:36px}
+    #controls{gap:3px;grid-template-columns:auto auto minmax(52px,1fr) minmax(96px,132px)}
+    .gear-controls{gap:2px}.drive-controls{gap:2px}.gear-controls>button{position:relative;font-size:14px}
+    .gear-count{position:absolute;right:2px;bottom:2px;font-size:9px}
+    #fireLabel{font-size:12px}#weaponSelect{font-size:12px}.field-row{grid-template-columns:repeat(3,minmax(0,1fr))}
   }
-  /* Portrait phones still work, but suggest the much larger sideways view. */
-  #rotateHint{display:none;position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:2;pointer-events:none;white-space:nowrap;
-    background:rgba(255,250,241,.88);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700;color:var(--ink-soft)}
-  @media(orientation:portrait) and (max-width:600px){#app.playing #rotateHint{display:block}}
 </style>
 </head>
 <body>
@@ -257,9 +198,9 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function hexToRgb(h){ const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
 function rgba(h, a){ const c = hexToRgb(h); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; }
-function shade(h, f){ const c = hexToRgb(h); return `rgb(${clamp(c[0]*f,0,255)|0},${clamp(c[1]*f,0,255)|0},${clamp(c[2]*f,0,255)|0})`; }
-function mix(a, b, t){ const x = hexToRgb(a), y = hexToRgb(b); return `rgb(${lerp(x[0],y[0],t)|0},${lerp(x[1],y[1],t)|0},${lerp(x[2],y[2],t)|0})`; }
-function rgbStr(c, f = 1){ return `rgb(${clamp(c[0]*f,0,255)|0},${clamp(c[1]*f,0,255)|0},${clamp(c[2]*f,0,255)|0})`; }
+function rgbStr(c, f = 1){ return `rgb(${c.map(v => clamp(v * f, 0, 255) | 0).join(',')})`; }
+function shade(h, f){ return rgbStr(hexToRgb(h), f); }
+function mix(a, b, t){ const end = hexToRgb(b); return rgbStr(hexToRgb(a).map((v, i) => lerp(v, end[i], t))); }
 function hash(x, y){
   let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -278,7 +219,7 @@ const WEAPONS = [
   {id:'hopper',  name:'Hopper',        price:2200, bundle:2, radius:24, damage:34,  type:'hop',    col:'#ffb8d1', hops:3, desc:'Explodes, then hops forward for 3 more blasts.'},
   {id:'mole',    name:'Mole Drill',    price:1400, bundle:3, radius:36, damage:60,  type:'drill',  col:'#cfa98a', desc:'Burrows into the ground before exploding. Caves in whatever is above.'},
   {id:'lava',    name:'Lava Glob',     price:2600, bundle:2, radius:12, damage:12,  type:'lava',   ai:true, col:'#ff9a76', desc:'Splashes molten rock that flows downhill and burns tanks.'},
-  {id:'mudball', name:'Mudball',       price:600,  bundle:4, radius:42, damage:0,   type:'dirt',   col:'#b08a66', desc:'Dumps a ball of earth. Bury enemies or build cover.'},
+  {id:'mudball', name:'Dirt Cover',       price:600,  bundle:4, radius:42, damage:0,   type:'dirt',   col:'#b08a66', desc:'Fires earth, not damage. Use a short shot to build nearby cover. Starts with 4 shots.'},
   {id:'digger',  name:'Excavator',     price:500,  bundle:4, radius:48, damage:0,   type:'dig',    col:'#e8d6b5', desc:'Scoops out a crater without dealing damage.'},
 ];
 const ITEMS = [
@@ -304,6 +245,9 @@ const THEMES = [
   {name:'Blossom Spring', sky:['#a3d1ef','#d0eaf6','#fdf0f2'], sun:'#fffaf0', cloud:['#ffffff','#dcd4ea'],
    hills:['#c8dce6','#e7c3d2','#a6cf98'], grass:['#b4dd7c','#6ea653'], soil:['#c89f7f','#8d6b57'],
    flowers:['#ffc6d9','#ffffff','#ffe9a8'], particles:'petals', blossom:true},
+  {name:'Snowy Valley', sky:['#829fbf','#c5d9e8','#eef4f5'], sun:'#fff6dd', cloud:['#f7fcff','#bbcdda'],
+   hills:['#c5d6e5','#a1bac8','#7f9d9e'], grass:['#ffffff','#c7dfeb'], soil:['#abb9c4','#74848d'],
+   flowers:['#ffffff'], particles:'snow', snow:true},
 ];
 THEMES.forEach(t => { t.dirt = hexToRgb(t.soil[0]); });
 const DEFAULT_COLORS = ['#f28b82','#7fb7e6','#8fcf8a','#f6d06f','#b9a3e3','#f6a96c'];
@@ -331,19 +275,20 @@ const bctx = bcan.getContext('2d');
 const overlay = $('overlay'), hud = $('hud');
 
 // ---------------------------------------------------------------- state
-let state = 'setup';         // setup | aim | busy | roundEnd | shop | over
+let state = 'setup';         // setup | arrival | aim | busy | roundEnd | shop | over
 let players = [], current = 0, round = 1;
 let settings = {rounds:3, cash:5000, wind:10, walls:'open'};
 let walls = 'open', wind = 0, theme = THEMES[0];
 let projectiles = [], explosions = [], particles = [], droplets = [], texts = [], ambient = [];
 let banner = null, ticks = 0, busyFrames = 0, quietFrames = 0, gameToken = 0;
 let lastCfg = null;
-const CHARGE_MS = 1800;  // Full power after 1.8 seconds; never fires until released.
+const CHARGE_MS = 3000;
+// Ballistic range scales with speed squared: equal charge steps now add equal range.
+const shotSpeed = power => MAXV * Math.sqrt(clamp(power / 1000, 0, 1));
 let charge = null;
 // Fixed full-world view. Only screen resizing changes these values.
 // sprite: how much tanks/shells/labels are enlarged on small screens (hitboxes are unchanged).
-// topWorld: world rows hidden under a floating status strip (phone landscape).
-const view = {cssW:W, cssH:H, scale:1, offsetX:0, offsetY:0, dpr:1, sprite:1, topInset:0, topWorld:0, overlay:false};
+const view = {cssW:W, cssH:H, scale:1, offsetX:0, offsetY:0, dpr:1, sprite:1, landscape:false};
 const LANDSCAPE_Q = '(orientation:landscape) and (max-height:540px) and (max-width:1100px)';
 const controls = $('controls');
 function humanCanAim(){
@@ -354,11 +299,11 @@ function beginCharge(source){
   if (charge || !humanCanAim()) return false;
   audio();
   charge = {source, tank:players[current], start:performance.now()};
-  setPower(charge.tank, 30);
+  setPower(charge.tank, 0);
   return true;
 }
 function chargePower(){
-  return Math.round(lerp(30, 1000, clamp((performance.now() - charge.start) / CHARGE_MS, 0, 1)));
+  return Math.round(1000 * clamp((performance.now() - charge.start) / CHARGE_MS, 0, 1));
 }
 function releaseCharge(source){
   if (!charge || charge.source !== source) return;
@@ -455,8 +400,7 @@ function generateWorld(){
     }
     hts = out;
   }
-  // Keep every ridge and tank clear of the phone's floating status strip and
-  // control bar: gently rescale (not clip) the hills into the visible band.
+  // Gently rescale hills into a useful range without flattening their peaks.
   {
     const lo = H * 0.25, hi = H * 0.8;
     let mn = Infinity, mx = -Infinity;
@@ -518,37 +462,33 @@ function generateWorld(){
   setX0 = W; setX1 = -1;
   markDirty(0, 0, W - 1, H - 1);
 }
-function carve(cx, cy, r, scorch = true){
-  const R = r + 3;
-  const x0 = Math.max(0, Math.floor(cx - R)), x1 = Math.min(W - 1, Math.ceil(cx + R));
-  const y0 = Math.max(0, Math.floor(cy - R)), y1 = Math.min(H - 1, Math.ceil(cy + R));
-  const r2 = r * r, R2 = R * R;
-  for (let y = y0; y <= y1; y++){
-    const dy = y - cy;
-    for (let x = x0; x <= x1; x++){
-      const dx = x - cx, d2 = dx * dx + dy * dy;
-      if (d2 > R2) continue;
-      const i = y * W + x;
-      if (!mask[i]) continue;
-      const j = i * 4;
-      if (d2 <= r2){ mask[i] = 0; tpix[j + 3] = 0; }
-      else if (scorch){ tpix[j] *= 0.8; tpix[j + 1] *= 0.76; tpix[j + 2] *= 0.74; }   // gentle singe
-    }
+// Both terrain tools share clipping, circular coverage, dirty rectangles and settling.
+function editDirt(cx, cy, radius, edit){
+  const x0 = Math.max(0, Math.floor(cx - radius)), x1 = Math.min(W - 1, Math.ceil(cx + radius));
+  const y0 = Math.max(0, Math.floor(cy - radius)), y1 = Math.min(H - 1, Math.ceil(cy + radius));
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++){
+    const distance2 = (x - cx) ** 2 + (y - cy) ** 2;
+    if (distance2 <= radius ** 2) edit(y * W + x, x, y, distance2);
   }
   markDirty(x0, y0, x1, y1); markSettle(x0, x1);
 }
-function fillDirt(cx, cy, r){
-  const x0 = Math.max(0, Math.floor(cx - r)), x1 = Math.min(W - 1, Math.ceil(cx + r));
-  const y0 = Math.max(0, Math.floor(cy - r)), y1 = Math.min(H - 1, Math.ceil(cy + r));
-  const c = theme.dirt;
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++){
-    const dx = x - cx, dy = y - cy;
-    if (dx * dx + dy * dy > r * r) continue;
-    const i = y * W + x; if (mask[i]) continue;
-    const j = i * 4, nz = (hash(x, y) - 0.5) * 14;
-    mask[i] = 1; tpix[j] = clamp(c[0] + nz, 0, 255); tpix[j + 1] = clamp(c[1] + nz, 0, 255); tpix[j + 2] = clamp(c[2] + nz, 0, 255); tpix[j + 3] = 255;
-  }
-  markDirty(x0, y0, x1, y1); markSettle(x0, x1);
+function carve(cx, cy, r, scorch = true){
+  editDirt(cx, cy, r + 3, (i, x, y, distance2) => {
+    if (!mask[i]) return;
+    const j = i * 4;
+    if (distance2 <= r * r){ mask[i] = 0; tpix[j + 3] = 0; }
+    else if (scorch){ tpix[j] *= 0.8; tpix[j + 1] *= 0.76; tpix[j + 2] *= 0.74; }
+  });
+}
+function fillDirt(cx, cy, r, owner){
+  editDirt(cx, cy, r, (i, x, y) => {
+    // Preserve the owner's firing corridor; dirt falls vertically, so it stays clear.
+    if (mask[i] || owner && Math.abs(x - owner.x) < 32 && y < owner.y) return;
+    const j = i * 4, noise = (hash(x, y) - 0.5) * 14;
+    mask[i] = 1;
+    for (let c = 0; c < 3; c++) tpix[j + c] = theme.dirt[c] + noise;
+    tpix[j + 3] = 255;
+  });
 }
 // loose dirt falls until every column is compact
 function settleStep(){
@@ -652,7 +592,7 @@ function buildBackground(){
     for (let x = 0; x <= W; x += 4) c.lineTo(x, yAt(x));
     c.lineTo(W, H); c.closePath(); c.fillStyle = col; c.fill();
     // light rim along the hill crest
-    c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 2;
+    c.strokeStyle = th.snow ? '#eff7ff' : 'rgba(255,255,255,.18)'; c.lineWidth = th.snow ? 5 : 2;
     c.beginPath(); for (let x = 0; x <= W; x += 4) (x ? c.lineTo(x, yAt(x) + 1) : c.moveTo(x, yAt(x) + 1)); c.stroke();
     if (li > 0){
       for (let x = rand(0, 80); x < W; x += rand(50, 160)){
@@ -661,7 +601,7 @@ function buildBackground(){
           const tx = x + k * rand(8, 14), ty = yAt(tx) + 3, r = rand(6, 11) * (0.75 + li * 0.25);
           const tc = th.blossom ? (Math.random() < 0.6 ? '#f5bfd2' : '#eaa5bf') : mix(col, '#33503c', 0.25);
           c.fillStyle = tc; circle(c, tx, ty - r * 0.9, r);
-          c.fillStyle = th.blossom ? 'rgba(255,240,245,.55)' : 'rgba(255,255,230,.18)';
+          c.fillStyle = th.snow ? '#f3faff' : th.blossom ? 'rgba(255,240,245,.55)' : 'rgba(255,255,230,.18)';
           circle(c, tx - r * 0.3, ty - r * 1.2, r * 0.5);
         }
       }
@@ -683,13 +623,14 @@ function buildBackground(){
 }
 function initAmbient(){
   ambient = [];
-  const kind = theme.particles, n = kind === 'fireflies' ? 40 : kind === 'petals' ? 55 : 35;
+  const kind = theme.particles, n = kind === 'snow' ? 95 : kind === 'fireflies' ? 40 : kind === 'petals' ? 55 : 35;
   for (let i = 0; i < n; i++) ambient.push({x:rand(0, W), y:rand(0, H), s:rand(0.6, 1.4), v:rand(0.3, 1), ph:rand(0, 6.28), rot:rand(0, 6.28), vr:rand(-0.05, 0.05)});
 }
 function updateAmbient(){
   const kind = theme.particles;
   for (const a of ambient){
-    if (kind === 'petals'){ a.x += wind * 0.14 * a.v + Math.sin(ticks * 0.02 + a.ph) * 0.4; a.y += 0.35 * a.v + 0.1; a.rot += a.vr; }
+    if (kind === 'snow'){ a.x += wind * 0.08 + Math.sin(ticks * 0.02 + a.ph) * 0.4; a.y += 0.5 + a.v * 0.9; }
+    else if (kind === 'petals'){ a.x += wind * 0.14 * a.v + Math.sin(ticks * 0.02 + a.ph) * 0.4; a.y += 0.35 * a.v + 0.1; a.rot += a.vr; }
     else if (kind === 'fireflies'){ a.x += Math.sin(ticks * 0.01 + a.ph) * 0.35 + wind * 0.03; a.y += Math.cos(ticks * 0.013 + a.ph * 1.3) * 0.3; }
     else { a.x += wind * 0.13 * a.v + 0.1; a.y += Math.sin(ticks * 0.015 + a.ph) * 0.25 - 0.05; }
     if (a.x < -8) a.x += W + 16; if (a.x > W + 8) a.x -= W + 16;
@@ -699,16 +640,15 @@ function updateAmbient(){
 
 // ---------------------------------------------------------------- tanks
 function makePlayer(p, i, cash){
-  return {id:i, name:p.name, color:p.color, isAI:p.type !== 'human', level:p.type,
-    money:cash, kills:0, wins:0, suicides:0,
-    inv:{pebble:Infinity}, items:{shield:0, chute:0, repair:0}, fuel:0,
-    x:0, y:0, angle:45, power:550, health:100, alive:true, shield:0, weaponIdx:0,
-    falling:false, chuteOpen:false, vy:0, fallStart:0, lastHitBy:null, burn:0, burnBy:null,
-    placed:false, lastPath:null, aiPlan:null, aiWait:0};
+  const tank = resetTank({id:i, name:p.name, color:p.color, isAI:p.type !== 'human', level:p.type,
+    money:cash, kills:0, wins:0, suicides:0, x:0, y:0, angle:45,
+    inv:{pebble:Infinity, mudball:4}, items:{shield:0, chute:0, repair:0}, fuel:0});
+  tank.placed = false;
+  return tank;
 }
 function resetTank(t){
-  Object.assign(t, {health:100, alive:true, shield:0, falling:false, chuteOpen:false, vy:0, lastHitBy:null,
-    burn:0, burnBy:null, power:550, weaponIdx:0, placed:true, lastPath:null, aiPlan:null});
+  return Object.assign(t, {health:100, alive:true, shield:0, falling:false, chuteOpen:false, vy:0, fallStart:0, lastHitBy:null,
+    burn:0, burnBy:null, power:550, weaponIdx:0, placed:true, arriving:false, lastPath:null, aiPlan:null, aiSearch:null, aiWait:0});
 }
 const scoreOf = p => p.wins * 3 + p.kills - p.suicides;
 function turretTip(t, ang = t.angle){
@@ -734,7 +674,7 @@ function updateTanks(){
     if (!t.placed) continue;
     if (supported(t)){ if (t.falling) land(t); continue; }
     if (!t.falling){ t.falling = true; t.fallStart = t.y; t.vy = 0; }
-    if (t.alive && !t.chuteOpen && t.items.chute > 0 && t.y - t.fallStart > 10){
+    if (t.alive && !t.arriving && !t.chuteOpen && t.items.chute > 0 && t.y - t.fallStart > 10){
       t.chuteOpen = true; t.items.chute--; addText(t.x, t.y - 50, 'Parachute!', '#fffaf0');
     }
     t.vy = Math.min(t.vy + 0.22, t.chuteOpen ? 1.6 : 8);
@@ -748,11 +688,11 @@ function updateTanks(){
 }
 function land(t){
   const d = t.y - t.fallStart;
-  if (t.alive && !t.chuteOpen){
+  if (t.alive && !t.arriving && !t.chuteOpen){
     const dmg = Math.floor(Math.max(0, d - 16) * 0.32);
     if (dmg > 0) damageTank(t, dmg, t.lastHitBy);
   }
-  t.falling = false; t.chuteOpen = false; t.vy = 0;
+  t.falling = false; t.arriving = false; t.chuteOpen = false; t.vy = 0;
   if (d > 6) spawnParticles(t.x, t.y, 10, {colors:['#f6efe4', rgbStr(theme.dirt, 1.1)], smin:0.5, smax:1.8, g:0.05, up:1, lmin:20, lmax:35, zmin:2, zmax:4, smoke:true});
 }
 function damageTank(t, amt, owner){
@@ -878,7 +818,7 @@ function fire(t){
     if (!(t.inv[w.id] > 0)){ t.weaponIdx = 0; w = WEAPONS[0]; }
     else t.inv[w.id]--;
   }
-  const a = t.angle * Math.PI / 180, v = t.power / 1000 * MAXV, tip = turretTip(t);
+  const a = t.angle * Math.PI / 180, v = shotSpeed(t.power), tip = turretTip(t);
   projectiles.push(newProj(tip.x, tip.y, Math.cos(a) * v, -Math.sin(a) * v, w, t, {primary:true, path:[]}));
   spawnParticles(tip.x, tip.y, 8, {colors:['#fffbe8', '#ffe7a8'], smin:0.5, smax:2, g:0, lmin:6, lmax:14});
   spawnParticles(tip.x, tip.y, 4, {colors:['#fbf6ee'], smin:0.2, smax:0.6, g:-0.02, lmin:30, lmax:50, zmin:3, zmax:5, smoke:true});
@@ -961,7 +901,7 @@ function onImpact(p, tank){
       return;
     }
     case 'dirt': {
-      fillDirt(p.x, p.y, w.radius);
+      fillDirt(p.x, p.y, w.radius, p.owner);
       explosions.push({x:p.x, y:p.y, r:w.radius, t:0, dur:30, kind:'dust'});
       sfxBoom(10); p.dead = true; return;
     }
@@ -983,8 +923,10 @@ function updateRoll(p){
     }
     const cy = p.y, s = topSolid(nx, cy - 3);
     if (s <= cy - 3) return boom();               // wall
-    if (s < cy){ if (++p.up > 2) return boom(); } // stopped going uphill
+    if (s < cy){ if (++p.up > 2) return boom(); }
     else p.up = 0;
+    p.flat = s === cy ? (p.flat || 0) + 1 : 0;
+    if (p.flat >= 18) return boom(); // no downhill momentum on level ground
     p.x = nx; p.y = Math.min(s, cy + 5);
     if (p.y >= H - 1){ p.y = H - 1; return boom(); }
     if (tankAt(p.x, p.y - 3, null)) return boom();
@@ -1032,7 +974,7 @@ function updateDroplets(){
 
 // ---------------------------------------------------------------- AI
 function simulate(t, ang, pow){
-  const a = ang * Math.PI / 180, v = pow / 1000 * MAXV, tip = turretTip(t, ang);
+  const a = ang * Math.PI / 180, v = shotSpeed(pow), tip = turretTip(t, ang);
   const p = {x:tip.x, y:tip.y, vx:Math.cos(a) * v, vy:-Math.sin(a) * v, age:0, owner:t};
   for (let i = 0; i < 900; i++){
     const r = stepBallistic(p);
@@ -1048,7 +990,7 @@ function aiChooseWeapon(t){
   if (t.level === 'normal') return Math.random() < 0.65 ? owned[0].i : owned[randInt(0, owned.length - 1)].i;
   return owned[randInt(0, owned.length - 1)].i;
 }
-function aiPlan(t, w){
+function* aiPlan(t, w){
   const foes = players.filter(o => o.alive && o !== t);
   if (!foes.length) return null;
   let target;
@@ -1066,26 +1008,42 @@ function aiPlan(t, w){
     if (Math.hypot(r.x - t.x, r.y - (t.y - 6)) < safe) d += 2000;
     if (!best || d < best.d) best = {ang, pow, d};
   };
-  for (let ang = 5; ang <= 175; ang += 3) for (let pow = 120; pow <= 1000; pow += 30) ev(ang, pow);
+  for (let ang = 5; ang <= 175; ang += 3) for (let pow = 120; pow <= 1000; pow += 30){ ev(ang, pow); yield; }
   if (best){
     const ba = best.ang, bp = best.pow;
-    for (let ang = ba - 3; ang <= ba + 3; ang += 0.5) for (let pow = bp - 30; pow <= bp + 30; pow += 5)
+    for (let ang = ba - 3; ang <= ba + 3; ang += 0.5) for (let pow = bp - 30; pow <= bp + 30; pow += 5){
       if (ang > 0 && ang < 180 && pow > 0 && pow <= 1000) ev(ang, pow);
+      yield;
+    }
   }
   if (!best) best = {ang:tx > t.x ? 50 : 130, pow:650, d:9999};
   const error = aiAimError(t.level);
   return {angle:clamp(best.ang + error.angle, 0, 180), power:clamp(Math.round(best.pow + error.power), 50, 1000), d:best.d};
 }
 function aiPrepare(t){
+  if (t.aiSearch || t.aiPlan || state !== 'aim' || players[current] !== t) return;
   if (t.items.repair > 0 && t.health <= 55) useRepair(t);
   if (t.items.shield > 0 && t.shield <= 0 && (t.level !== 'easy' || Math.random() < 0.5)) useShield(t);
   t.weaponIdx = aiChooseWeapon(t);
-  let plan = aiPlan(t, WEAPONS[t.weaponIdx]);
-  if (plan && plan.d > 1500 && t.weaponIdx !== 0){ t.weaponIdx = 0; plan = aiPlan(t, WEAPONS[0]); }
-  t.aiPlan = plan || {angle:t.angle, power:t.power};
-  t.aiWait = 25;
+  t.aiSearch = aiPlan(t, WEAPONS[t.weaponIdx]);
 }
 function aiStep(t){
+  if (t.aiSearch){
+    // Bound both time and candidate count: keep rendering/input responsive on phones.
+    const deadline = performance.now() + 3;
+    for (let n = 0; n < 32; n++){
+      const result = t.aiSearch.next();
+      if (result.done){
+        t.aiSearch = null;
+        if (result.value && result.value.d > 1500 && t.weaponIdx !== 0){
+          t.weaponIdx = 0; t.aiSearch = aiPlan(t, WEAPONS[0]);
+        } else { t.aiPlan = result.value || {angle:t.angle, power:t.power}; t.aiWait = 25; }
+        break;
+      }
+      if (performance.now() >= deadline) break;
+    }
+    return;
+  }
   const p = t.aiPlan; if (!p) return;
   const da = p.angle - t.angle, dp = p.power - t.power;
   t.angle += clamp(da, -1.5, 1.5); t.power += clamp(dp, -14, 14);
@@ -1109,7 +1067,9 @@ function aiShop(t){
     if (t.level !== 'hard' && Math.random() < 0.2) break;
   }
 }
-function findDef(id){ return WEAPONS.find(w => w.id === id) || ITEMS.find(i => i.id === id); }
+const CATALOG = new Map([...WEAPONS, ...ITEMS].map(d => [d.id, d]));
+function findDef(id){ return CATALOG.get(id); }
+function owned(t, d){ return WEAPONS.includes(d) ? t.inv[d.id] || 0 : d.id === 'fuel' ? t.fuel : t.items[d.id]; }
 function buy(t, id){
   const d = findDef(id);
   if (!d || d.price <= 0 || t.money < d.price) return false;
@@ -1128,7 +1088,7 @@ function startTurn(){
   if (t.weaponIdx !== 0 && !(t.inv[WEAPONS[t.weaponIdx].id] > 0)) t.weaponIdx = 0;
   state = 'aim'; busyFrames = 0; quietFrames = 0;
   banner = {text:`${t.name}'s turn`, sub:t.isAI ? 'thinking it over…' : '', color:t.color, t:0};
-  t.aiPlan = null;
+  t.aiPlan = null; t.aiSearch = null;
   if (t.isAI){
     const tok = gameToken;
     setTimeout(() => { if (tok !== gameToken || players[current] !== t || state !== 'aim' || !t.alive) return; aiPrepare(t); }, 500);
@@ -1166,12 +1126,14 @@ function startRound(){
   projectiles = []; explosions = []; particles = []; droplets = []; texts = [];
   players.forEach(resetTank);
   generateWorld();
-  players.forEach(t => { t.angle = t.x < W / 2 ? 55 : 125; });
+  players.forEach((t, i) => {
+    t.angle = t.x < W / 2 ? 55 : 125;
+    t.y = 45 - i * 28; t.fallStart = t.y; t.vy = 0; t.falling = true; t.arriving = true;
+  });
   buildBackground(); initAmbient();
   current = (round - 1) % players.length;
-  startTurn();
-  banner.text = `Round ${round} — ${players[current].name}'s turn`;
-  banner.sub = theme.name + (players[current].isAI ? ' · thinking it over…' : '');
+  state = 'arrival'; clearInput();
+  banner = {text:`Round ${round} — incoming tanks!`, sub:theme.name, color:players[current].color, t:0};
   resize();
 }
 function startGame(cfg){
@@ -1188,7 +1150,7 @@ function startGame(cfg){
 function update(){
   ticks++;
   updateAmbient();
-  if (state === 'aim' || state === 'busy' || state === 'roundEnd'){
+  if (['arrival','aim','busy','roundEnd'].includes(state)){
     if (state === 'aim') updateAim();
     for (const p of projectiles) if (!p.dead) updateProj(p);
     projectiles = projectiles.filter(p => {
@@ -1198,6 +1160,7 @@ function update(){
     updateDroplets();
     settleStep();
     updateTanks();
+    if (state === 'arrival' && !players.some(t => t.arriving)) startTurn();
     processDeaths();
     for (const e of explosions) e.t++;
     explosions = explosions.filter(e => e.t < e.dur);
@@ -1329,15 +1292,20 @@ function drawTankBody(t, isCur){
     ctx.beginPath(); ctx.moveTo(x - 7, ay2); ctx.lineTo(x + 7, ay2); ctx.lineTo(x, ay2 + 9); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
 }
+// A wrapped projectile has discontinuities: share the same path rules everywhere.
+function strokeTrail(path){
+  ctx.beginPath(); ctx.moveTo(path[0], path[1]);
+  for (let i = 2; i < path.length; i += 2){
+    if (Math.abs(path[i] - path[i - 2]) > 40) ctx.moveTo(path[i], path[i + 1]);
+    else ctx.lineTo(path[i], path[i + 1]);
+  }
+  ctx.stroke();
+}
 function drawPath(path, color){
   if (!path || path.length < 4) return;
   const S = view.sprite;
   ctx.save(); ctx.setLineDash([2 * S, 7 * S]); ctx.lineCap = 'round'; ctx.lineWidth = 2 * S; ctx.strokeStyle = 'rgba(255,255,255,.75)';
-  ctx.beginPath(); ctx.moveTo(path[0], path[1]);
-  for (let i = 2; i < path.length; i += 2){
-    if (Math.abs(path[i] - path[i - 2]) > 40) ctx.moveTo(path[i], path[i + 1]); else ctx.lineTo(path[i], path[i + 1]);
-  }
-  ctx.stroke(); ctx.restore();
+  strokeTrail(path); ctx.restore();
   // Mark where the previous shell landed so the next shot can be corrected.
   const lx = path[path.length - 2], ly = path[path.length - 1];
   if (lx >= 0 && lx <= W && ly >= 0 && ly <= H){
@@ -1367,18 +1335,13 @@ function drawProjectiles(){
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       for (const [lw, col] of [[3.5 * S, 'rgba(255,255,255,.55)'], [1.2 * S, 'rgba(120,100,90,.35)']]){
         ctx.lineWidth = lw; ctx.strokeStyle = col;
-        ctx.beginPath(); ctx.moveTo(p.trail[0], p.trail[1]);
-        for (let i = 2; i < n; i += 2){
-          if (Math.abs(p.trail[i] - p.trail[i - 2]) > 40) ctx.moveTo(p.trail[i], p.trail[i + 1]);
-          else ctx.lineTo(p.trail[i], p.trail[i + 1]);
-        }
-        ctx.stroke();
+        strokeTrail(p.trail);
       }
     }
     const py = p.mode === 'roll' ? p.y - 3 : p.y;
     const r = (p.w.id === 'megaton' ? 4.8 : p.child ? 2.4 : 3.2) * S;
-    // Shells above the sky (or hidden under the status strip) get an edge marker.
-    const top = view.topWorld;
+    // Shells above the sky get an edge marker.
+    const top = 0;
     if (py < top){
       const y0 = top + 4 * S;
       ctx.fillStyle = p.w.col; ctx.strokeStyle = OUT; ctx.lineWidth = 1.2 * S;
@@ -1439,7 +1402,9 @@ function drawDroplets(){
 function drawAmbient(){
   const kind = theme.particles;
   for (const a of ambient){
-    if (kind === 'petals'){
+    if (kind === 'snow'){
+      ctx.fillStyle = 'rgba(255,255,255,.85)'; circle(ctx, a.x, a.y, (1 + a.s) * view.sprite);
+    } else if (kind === 'petals'){
       ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(a.rot);
       ctx.fillStyle = 'rgba(255,200,215,.9)'; ctx.beginPath(); ctx.ellipse(0, 0, 3.2 * a.s, 1.7 * a.s, 0, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
@@ -1463,7 +1428,7 @@ function drawTexts(){
   ctx.textAlign = 'center'; ctx.font = `700 ${13 * S}px ${FONT}`;
   for (const t of texts){
     ctx.globalAlpha = 1 - t.t / 70;
-    outlinedText(t.text, t.x, Math.max(view.topWorld + 14 * S, t.y - t.t * 0.45), t.color, 3 * S);
+    outlinedText(t.text, t.x, Math.max(14 * S, t.y - t.t * 0.45), t.color, 3 * S);
   }
   ctx.globalAlpha = 1;
 }
@@ -1475,7 +1440,7 @@ function drawBanner(){
   ctx.globalAlpha = a; ctx.textAlign = 'center';
   const size = Math.min(28, Math.max(14, view.cssW / 23));
   ctx.font = `800 ${size}px ${FONT}`;
-  const y0 = view.topInset + (view.overlay ? 8 : 0);
+  const y0 = 0;
   outlinedText(b.text, view.cssW / 2, y0 + 36, b.color, 4);
   if (b.sub){ ctx.font = `italic 600 ${Math.max(11, size * 0.55)}px ${FONT}`; outlinedText(b.sub, view.cssW / 2, y0 + 57, '#fffaf0', 3); }
   ctx.globalAlpha = 1;
@@ -1532,12 +1497,11 @@ const hudCache = {};
 function setT(id, v){ if (hudCache[id] !== v){ hudCache[id] = v; $(id).textContent = v; } }
 function updateHUD(){
   const t = players[current];
-  const show = !!t && (state === 'aim' || state === 'busy' || state === 'roundEnd');
+  const show = !!t && ['arrival','aim','busy','roundEnd'].includes(state);
   const vis = show ? 'visible' : 'hidden';
-  if (hudCache.vis !== vis){
-    hudCache.vis = vis; hud.style.visibility = vis; controls.hidden = !show;
-    $('app').classList.toggle('playing', show);
-    requestAnimationFrame(resize);
+  if (hud.style.visibility !== vis || controls.hidden === show){
+    hud.style.visibility = vis; controls.hidden = !show;
+    $('app').classList.toggle('playing', show); scheduleResize();
   }
   if (!show) return;
   setT('hudName', t.name + (t.isAI ? ' · CPU' : ''));
@@ -1560,10 +1524,10 @@ function updateHUD(){
   $('fireBtn').classList.toggle('charging', charging);
   const fraction = t.power / 1000;
   $('fireFill').style.width = (charging || !can ? fraction * 100 : 0) + '%';
-  const landscape = view.overlay, pct = Math.round(fraction * 100);
-  setT('fireLabel', landscape
-    ? (charging ? `RELEASE ${pct}%` : can ? 'HOLD TO FIRE' : t.isAI && state === 'aim' ? 'CPU AIMING…' : 'IN FLIGHT…')
-    : (charging ? 'RELEASE TO FIRE' : can ? 'HOLD TO FIRE' : t.isAI && state === 'aim' ? 'CPU AIMING…' : 'SHOT IN FLIGHT…'));
+  const landscape = view.landscape, pct = Math.round(fraction * 100);
+  const waiting = state === 'arrival' ? 'TANKS LANDING…' : state === 'roundEnd' ? 'ROUND OVER' : state === 'aim' ? 'CPU AIMING…'
+    : projectiles.length ? 'IN FLIGHT…' : droplets.length ? 'LAVA COOLING…' : 'SETTLING…';
+  setT('fireLabel', charging ? landscape ? `RELEASE ${pct}%` : 'RELEASE TO FIRE' : can ? 'HOLD TO FIRE' : waiting);
   setT('chargeReadout', charging ? `${pct}% power${fraction >= 1 ? ' · maximum' : ''}` : can ? 'Hold button or Space · release to shoot' : 'Your controls return on your turn');
   setT('hudFuel', 'Fuel ' + t.fuel);
   setT('shieldCount', String(t.items.shield));
@@ -1655,18 +1619,9 @@ addEventListener('keydown', e => {
   if (e.repeat) return;
   if (k === 'Space' || k === 'Enter'){ beginCharge('key:' + k); return; }
   held[k] = 0;
-  switch (k){
-    case 'ArrowLeft': act('angL'); break;
-    case 'ArrowRight': act('angR'); break;
-    case 'Tab': act(e.shiftKey ? 'wPrev' : 'wNext'); break;
-    case 'KeyQ': act('wPrev'); break;
-    case 'KeyE': act('wNext'); break;
-    case 'KeyA': act('movL'); break;
-    case 'KeyD': act('movR'); break;
-    case 'KeyS': act('shield'); break;
-    case 'KeyR': act('repair'); break;
-    case 'KeyM': $('btnMute').click(); break;
-  }
+  if (k === 'Tab') act(e.shiftKey ? 'wPrev' : 'wNext');
+  else if (k === 'KeyM') $('btnMute').click();
+  else act({ArrowLeft:'angL',ArrowRight:'angR',KeyQ:'wPrev',KeyE:'wNext',KeyA:'movL',KeyD:'movR',KeyS:'shield',KeyR:'repair'}[k]);
 });
 addEventListener('keyup', e => {
   delete held[e.code];
@@ -1708,20 +1663,24 @@ function resize(){
   view.scale = scale; view.cssW = width; view.cssH = height;
   view.offsetX = (width - W * scale) / 2;
   view.offsetY = (height - H * scale) / 2;
-  // Phone landscape floats the status strip and controls over the field.
-  view.overlay = window.matchMedia(LANDSCAPE_Q).matches;
-  const sr = stage.getBoundingClientRect();
-  view.topInset = view.overlay && hud.style.visibility !== 'hidden' ? Math.max(0, hud.getBoundingClientRect().bottom - sr.top) : 0;
-  view.topWorld = Math.max(0, view.topInset - view.offsetY) / scale;
+  view.landscape = window.matchMedia(LANDSCAPE_Q).matches;
   // Enlarge tanks, shells and labels when the world is drawn small.
   view.sprite = clamp(0.9 / scale, 1, 2.2);
   view.dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.style.width = width + 'px'; cv.style.height = height + 'px';
-  cv.width = Math.round(width * view.dpr); cv.height = Math.round(height * view.dpr);
+  const pixelW = Math.round(width * view.dpr), pixelH = Math.round(height * view.dpr);
+  if (cv.width !== pixelW || cv.height !== pixelH){ cv.width = pixelW; cv.height = pixelH; }
 }
-addEventListener('resize', resize);
-if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
-if (window.ResizeObserver){ const ro = new ResizeObserver(resize); ro.observe($('stage')); ro.observe(hud); }
+let layoutFrame = 0;
+function scheduleResize(){
+  if (!layoutFrame) layoutFrame = requestAnimationFrame(() => { layoutFrame = 0; resize(); });
+}
+addEventListener('resize', scheduleResize);
+const orientation = matchMedia('(orientation:landscape)');
+orientation.addEventListener('change', () => { clearInput(); scheduleResize(); });
+addEventListener('pageshow', () => { updateHUD(); scheduleResize(); });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleResize);
+if (window.ResizeObserver){ const ro = new ResizeObserver(scheduleResize); [$("stage"), hud, controls].forEach(el => ro.observe(el)); }
 
 // ---------------------------------------------------------------- screens
 function showOverlay(html){ clearInput(); overlay.innerHTML = html; overlay.classList.remove('hidden'); }
@@ -1760,10 +1719,11 @@ function showSetup(){
       <ul>
         <li>Take turns lobbing shells at each other. The last tank standing wins the round.</li>
         <li><b>Drag on the battlefield</b>, use the angle buttons, or press <kbd>←</kbd>/<kbd>→</kbd> to aim. Aiming no longer changes power.</li>
-        <li><b>Hold the Fire button or <kbd>Space</kbd> to charge, then release to shoot.</b> A longer hold means more power; full power takes 1.8 seconds and waits for your release. <kbd>Esc</kbd> cancels a charge.</li>
+        <li><b>Hold the Fire button or <kbd>Space</kbd> to charge, then release to shoot.</b> A longer hold means more power; full power takes 3 seconds and waits for your release. <kbd>Esc</kbd> cancels a charge.</li>
         <li>Choose a weapon from the dropdown, or use <kbd>Tab</kbd>/<kbd>E</kbd> and <kbd>Q</kbd>. The entire battlefield fits your screen and stays still—even during shots and explosions. Landscape gives the best view on phones.</li>
         <li><kbd>A</kbd>/<kbd>D</kbd> drive (uses fuel), <kbd>S</kbd> raises a shield, <kbd>R</kbd> uses a repair kit, <kbd>M</kbd> mutes.</li>
         <li>Watch the <b>wind</b> in the top bar — and the little pennant on every tank. Your previous shot is shown as a dotted line.</li>
+        <li><b>Dirt Cover</b> builds destructible earth instead of dealing damage. Everyone starts with four; use a short hold to put a mound nearby.</li>
         <li>Explosions destroy the ground and loose dirt collapses. Long falls hurt unless you own parachutes.</li>
         <li>Earn cash for damage, kills and round wins, then spend it in the Armory between rounds.</li>
       </ul>
@@ -1791,8 +1751,7 @@ function renderPlayerRows(){
       <select data-i="${i}" data-f="type">${TYPES.map(([v, l]) => `<option value="${v}" ${p.type === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
     </div>`).join('');
   $('sPlayers').querySelectorAll('[data-f]').forEach(el => {
-    el.addEventListener('input', () => { c.players[+el.dataset.i][el.dataset.f] = el.value; });
-    el.addEventListener('change', () => { c.players[+el.dataset.i][el.dataset.f] = el.value; });
+    el.oninput = el.onchange = () => { c.players[+el.dataset.i][el.dataset.f] = el.value; };
   });
 }
 function shopPhase(next){
@@ -1803,9 +1762,8 @@ function shopPhase(next){
   step(0);
 }
 function shopPanel(t, onDone){
-  const owned = d => WEAPONS.includes(d) ? (t.inv[d.id] || 0) : d.id === 'fuel' ? t.fuel : t.items[d.id];
   const card = d => `<div class="card">
-      <div class="card-top"><b>${d.name}</b><span class="own">Owned: ${owned(d)}</span></div>
+      <div class="card-top"><b>${d.name}</b><span class="own">Owned: ${owned(t, d)}</span></div>
       <div class="desc">${d.desc}</div>
       <button data-buy="${d.id}" ${t.money < d.price ? 'disabled' : ''}>Buy${d.bundle > 1 ? ' ×' + d.bundle : ''} — $${d.price.toLocaleString()}</button>
     </div>`;
@@ -1818,9 +1776,10 @@ function shopPanel(t, onDone){
     <div class="actions"><button class="primary big" id="shopDone">Done ▸</button></div>
   </div>`);
   overlay.querySelector('.panel').scrollTop = prevScroll;
-  overlay.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => {
-    if (buy(t, b.dataset.buy)){ sfxTone(660, 990, 0.1, 'sine', 0.06); shopPanel(t, onDone); }
-  }));
+  overlay.querySelector('.shop').onclick = e => {
+    const button = e.target.closest('[data-buy]');
+    if (button && buy(t, button.dataset.buy)){ sfxTone(660, 990, 0.1, 'sine', 0.06); shopPanel(t, onDone); }
+  };
   $('shopDone').addEventListener('click', onDone);
 }
 function standingsTable(winner){
