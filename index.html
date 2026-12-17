@@ -288,7 +288,7 @@ const shotSpeed = power => MAXV * Math.sqrt(clamp(power / 1000, 0, 1));
 let charge = null;
 // Fixed full-world view. Only screen resizing changes these values.
 // sprite: how much tanks/shells/labels are enlarged on small screens (hitboxes are unchanged).
-const view = {cssW:W, cssH:H, scale:1, offsetX:0, offsetY:0, dpr:1, sprite:1, landscape:false};
+const view = {cssW:W, cssH:H, scale:1, scaleX:1, scaleY:1, offsetX:0, offsetY:0, dpr:1, sprite:1, landscape:false};
 const LANDSCAPE_Q = '(orientation:landscape) and (max-height:540px) and (max-width:1100px)';
 const controls = $('controls');
 function humanCanAim(){
@@ -1211,10 +1211,19 @@ function outlinedText(text, x, y, fill, lw = 3){
   ctx.lineWidth = lw; ctx.strokeStyle = 'rgba(74,59,51,.55)'; ctx.lineJoin = 'round';
   ctx.strokeText(text, x, y); ctx.fillStyle = fill; ctx.fillText(text, x, y);
 }
+// Keep local artwork round/readable while world anchors use the full-width map.
+// The caller restores the saved context after drawing in these coordinates.
+function spriteSpace(x, y, size = 1){
+  ctx.save(); ctx.translate(x, y);
+  ctx.scale(size * view.scale / view.scaleX, size * view.scale / view.scaleY);
+  ctx.translate(-x, -y);
+}
+function projectedAngle(angle){
+  const a = angle * Math.PI / 180;
+  return Math.atan2(Math.sin(a) * view.scaleY, Math.cos(a) * view.scaleX);
+}
 function drawTank(t, isCur){
-  const S = view.sprite;
-  ctx.save();
-  if (S !== 1){ ctx.translate(t.x, t.y); ctx.scale(S, S); ctx.translate(-t.x, -t.y); }
+  spriteSpace(t.x, t.y, view.sprite);
   drawTankBody(t, isCur);
   ctx.restore();
 }
@@ -1250,7 +1259,7 @@ function drawTankBody(t, isCur){
   }
   ctx.closePath(); ctx.fill(); ctx.stroke();
   // barrel (outlined)
-  const a = t.angle * Math.PI / 180, bx = x + Math.cos(a) * 16, by = y - 11 - Math.sin(a) * 16;
+  const a = projectedAngle(t.angle), bx = x + Math.cos(a) * 16, by = y - 11 - Math.sin(a) * 16;
   ctx.strokeStyle = OUT; ctx.lineWidth = 5.4;
   ctx.beginPath(); ctx.moveTo(x, y - 11); ctx.lineTo(bx, by); ctx.stroke();
   ctx.strokeStyle = shade(t.color, 0.92); ctx.lineWidth = 3;
@@ -1310,7 +1319,7 @@ function drawPath(path, color){
   const lx = path[path.length - 2], ly = path[path.length - 1];
   if (lx >= 0 && lx <= W && ly >= 0 && ly <= H){
     const r = 7 * S;
-    ctx.save(); ctx.lineCap = 'round';
+    spriteSpace(lx, ly); ctx.lineCap = 'round';
     for (const [lw, col] of [[5 * S, 'rgba(74,59,51,.55)'], [2.6 * S, color]]){
       ctx.lineWidth = lw; ctx.strokeStyle = col; ctx.beginPath();
       ctx.moveTo(lx - r, ly - r); ctx.lineTo(lx + r, ly + r); ctx.moveTo(lx + r, ly - r); ctx.lineTo(lx - r, ly + r); ctx.stroke();
@@ -1342,6 +1351,7 @@ function drawProjectiles(){
     const r = (p.w.id === 'megaton' ? 4.8 : p.child ? 2.4 : 3.2) * S;
     // Shells above the sky get an edge marker.
     const top = 0;
+    spriteSpace(p.x, Math.max(top, py));
     if (py < top){
       const y0 = top + 4 * S;
       ctx.fillStyle = p.w.col; ctx.strokeStyle = OUT; ctx.lineWidth = 1.2 * S;
@@ -1350,11 +1360,12 @@ function drawProjectiles(){
         ctx.font = `700 ${10 * S}px ${FONT}`; ctx.textAlign = 'center';
         outlinedText(Math.round(-py) + 'm', p.x, y0 + 23 * S, '#fffaf0', 2.5 * S);
       }
-      continue;
+      ctx.restore(); continue;
     }
     ctx.fillStyle = rgba(p.w.col, 0.35); circle(ctx, p.x, py, r * 2.4);
     ctx.fillStyle = p.w.col; ctx.strokeStyle = OUT; ctx.lineWidth = 1.2 * S;
     ctx.beginPath(); ctx.arc(p.x, py, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
   }
 }
 function drawExplosions(){
@@ -1427,8 +1438,11 @@ function drawTexts(){
   const S = view.sprite;
   ctx.textAlign = 'center'; ctx.font = `700 ${13 * S}px ${FONT}`;
   for (const t of texts){
+    const y = Math.max(14 * S, t.y - t.t * 0.45);
+    spriteSpace(t.x, y);
     ctx.globalAlpha = 1 - t.t / 70;
-    outlinedText(t.text, t.x, Math.max(14 * S, t.y - t.t * 0.45), t.color, 3 * S);
+    outlinedText(t.text, t.x, y, t.color, 3 * S);
+    ctx.restore();
   }
   ctx.globalAlpha = 1;
 }
@@ -1451,7 +1465,7 @@ function render(){
   ctx.fillStyle = '#f3ece0'; ctx.fillRect(0, 0, view.cssW, view.cssH);
   ctx.save();
   ctx.translate(view.offsetX, view.offsetY);
-  ctx.scale(view.scale, view.scale);
+  ctx.scale(view.scaleX, view.scaleY);
   // Keep offscreen shells/effects within the fitted playfield, not its margins.
   ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
   ctx.drawImage(bcan, 0, 0);
@@ -1465,11 +1479,12 @@ function render(){
   for (const t of players) if (t.placed && t.alive) drawTank(t, t === cur);
   if (humanAim){
     // Aim guide from the (possibly enlarged) barrel tip; it grows while charging.
-    const S = view.sprite, a = cur.angle * Math.PI / 180;
-    const tx = cur.x + Math.cos(a) * 16 * S, ty = cur.y - 11 * S - Math.sin(a) * 16 * S;
-    const len = (40 + cur.power * 0.06) * S;
-    ctx.save(); ctx.setLineDash([3 * S, 6 * S]); ctx.lineCap = 'round';
-    for (const [lw, col] of [[4.5 * S, 'rgba(74,59,51,.3)'], [2.2 * S, 'rgba(255,255,255,.95)']]){
+    spriteSpace(cur.x, cur.y, view.sprite);
+    const a = projectedAngle(cur.angle);
+    const tx = cur.x + Math.cos(a) * 16, ty = cur.y - 11 - Math.sin(a) * 16;
+    const len = 40 + cur.power * 0.06;
+    ctx.setLineDash([3, 6]); ctx.lineCap = 'round';
+    for (const [lw, col] of [[4.5, 'rgba(74,59,51,.3)'], [2.2, 'rgba(255,255,255,.95)']]){
       ctx.lineWidth = lw; ctx.strokeStyle = col;
       ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx + Math.cos(a) * len, ty - Math.sin(a) * len); ctx.stroke();
     }
@@ -1638,10 +1653,10 @@ function aimAt(e){
   const r = cv.getBoundingClientRect();
   const sx = (e.clientX - r.left) / r.width * view.cssW;
   const sy = (e.clientY - r.top) / r.height * view.cssH;
-  const mx = (sx - view.offsetX) / view.scale;
-  const my = (sy - view.offsetY) / view.scale;
+  const mx = (sx - view.offsetX) / view.scaleX;
+  const my = (sy - view.offsetY) / view.scaleY;
   if (mx < 0 || mx > W || my < 0 || my > H) return;
-  const dx = mx - t.x, dy = (t.y - 11 * view.sprite) - my;
+  const dx = mx - t.x, dy = (t.y - 11 * view.sprite * view.scale / view.scaleY) - my;
   let ang = Math.atan2(dy, dx) * 180 / Math.PI;
   if (ang < 0) ang = ang < -90 ? 180 : 0;
   setAngle(t, Math.round(ang));
@@ -1658,12 +1673,15 @@ cv.addEventListener('pointercancel', () => { dragging = false; });
 function resize(){
   const stage = $('stage');
   const width = Math.max(1, stage.clientWidth), height = Math.max(1, stage.clientHeight);
-  // Contain the entire world without stretching, cropping or camera movement.
+  // Widen phone landscape to fill both axes; keep the full world and fixed camera.
+  // Other layouts retain the original uniform contain fit.
   const scale = Math.min(width / W, height / H);
-  view.scale = scale; view.cssW = width; view.cssH = height;
-  view.offsetX = (width - W * scale) / 2;
-  view.offsetY = (height - H * scale) / 2;
   view.landscape = window.matchMedia(LANDSCAPE_Q).matches;
+  view.scale = scale; view.cssW = width; view.cssH = height;
+  view.scaleX = view.landscape ? width / W : scale;
+  view.scaleY = view.landscape ? height / H : scale;
+  view.offsetX = (width - W * view.scaleX) / 2;
+  view.offsetY = (height - H * view.scaleY) / 2;
   // Enlarge tanks, shells and labels when the world is drawn small.
   view.sprite = clamp(0.9 / scale, 1, 2.2);
   view.dpr = Math.min(2, window.devicePixelRatio || 1);
