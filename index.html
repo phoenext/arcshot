@@ -81,7 +81,7 @@
   .prow{display:flex;gap:8px;align-items:center;margin-bottom:6px}.prow input[type=text]{flex:1;min-width:0}
   .actions{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}.big{padding:10px 24px;font-size:16px}
   details.help{margin-top:16px;background:var(--paper2);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
-  details.help summary{cursor:pointer;font-weight:800}details.help li{margin:4px 0}
+  details.help summary{cursor:pointer;font-weight:800;min-height:44px;padding:12px 0;width:100%}details.help li{margin:4px 0}
   kbd{background:#fffdf8;border:1px solid #dccbb0;border-radius:6px;padding:0 5px;font:inherit}
   .tbl{width:100%;border-collapse:collapse;margin:10px 0}.tbl th,.tbl td{padding:8px;border-bottom:1px dashed #e6d6bd;text-align:left}
   .tbl th{font-size:11px;text-transform:uppercase;color:var(--ink-soft)}.lead{font-size:18px}
@@ -1556,6 +1556,12 @@ function act(a, m = 1){
     case 'movR': for (let i = 0; i < m; i++) moveTank(t, 1); break;
   }
 }
+// A pointer can be synthetic or already gone when capture is requested.
+// Don't start a hold/drag unless capture succeeds: it might never receive an up.
+function capturePointer(element, event){
+  try { element.setPointerCapture(event.pointerId); return element.hasPointerCapture(event.pointerId); }
+  catch (error){ if (error.name === 'NotFoundError' || error.name === 'InvalidStateError') return false; throw error; }
+}
 const stopRepeaters = [];
 document.querySelectorAll('#controls [data-act]').forEach(b => {
   let timer = null, n = 0;
@@ -1563,9 +1569,9 @@ document.querySelectorAll('#controls [data-act]').forEach(b => {
   stopRepeaters.push(stop);
   b.addEventListener('pointerdown', e => {
     if (e.button !== 0 || b.disabled) return;
-    e.preventDefault(); audio(); stop();
-    b.setPointerCapture(e.pointerId);
-    act(b.dataset.act, 1);
+    e.preventDefault(); stop();
+    if (!capturePointer(b, e)) return;
+    audio(); act(b.dataset.act, 1);
     if (b.hasAttribute('data-rep')){
       n = 0;
       const tick = () => { n++; act(b.dataset.act, n > 25 ? 3 : 1); timer = setTimeout(tick, 45); };
@@ -1577,9 +1583,9 @@ document.querySelectorAll('#controls [data-act]').forEach(b => {
 });
 const fireButton = $('fireBtn');
 fireButton.addEventListener('pointerdown', e => {
-  if (e.button !== 0) return;
+  if (e.button !== 0 || charge || !humanCanAim()) return;
   e.preventDefault();
-  if (beginCharge('pointer:' + e.pointerId)) fireButton.setPointerCapture(e.pointerId);
+  if (capturePointer(fireButton, e)) beginCharge('pointer:' + e.pointerId);
 });
 fireButton.addEventListener('pointerup', e => {
   e.preventDefault(); releaseCharge('pointer:' + e.pointerId);
@@ -1638,11 +1644,11 @@ function aimAt(e){
 cv.addEventListener('pointerdown', e => {
   const t = players[current];
   if (state !== 'aim' || !t || t.isAI || !t.alive) return;
-  dragging = true; cv.setPointerCapture(e.pointerId); aimAt(e);
+  if (e.button !== 0 || !capturePointer(cv, e)) return;
+  dragging = true; aimAt(e);
 });
 cv.addEventListener('pointermove', e => { if (dragging && humanCanAim()) aimAt(e); });
-cv.addEventListener('pointerup', () => { dragging = false; });
-cv.addEventListener('pointercancel', () => { dragging = false; });
+for (const event of ['pointerup','pointercancel','lostpointercapture']) cv.addEventListener(event, () => { dragging = false; });
 
 // Safari may report the new orientation before its visible viewport settles.
 // Size/anchor the fixed shell to that viewport, not a stale 100vh or page scroll.
@@ -1676,7 +1682,11 @@ function resize(){
   view.dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.style.width = width + 'px'; cv.style.height = height + 'px';
   const pixelW = Math.round(width * view.dpr), pixelH = Math.round(height * view.dpr);
-  if (cv.width !== pixelW || cv.height !== pixelH){ cv.width = pixelW; cv.height = pixelH; }
+  if (cv.width !== pixelW || cv.height !== pixelH){
+    // Assigning either size clears the backing canvas. Paint in the same callback,
+    // not the next RAF, so a viewport/HUD resize cannot expose an empty frame.
+    cv.width = pixelW; cv.height = pixelH; render();
+  }
 }
 let layoutFrame = 0;
 function scheduleResize(){
